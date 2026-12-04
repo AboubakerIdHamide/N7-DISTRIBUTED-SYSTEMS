@@ -1,6 +1,6 @@
 # Distributed Systems Projects
 
-Quick revision map for the two projects in this folder.
+Quick revision map for the projects in this folder.
 
 ## `ebank` — banking API
 
@@ -25,3 +25,16 @@ Quick revision map for the two projects in this folder.
 5. Billing data and API: [entities](ecom-ms-app/billing-service/src/main/java/net/app/billingservice/entities/Bill.java), [REST controller](ecom-ms-app/billing-service/src/main/java/net/app/billingservice/web/BillRestController.java).
 
 **Suggested order:** discovery → config → gateway → service calls → resilience.
+
+## `event-sourcing-cqrs` — event sourced account commands
+
+**Stack:** Java 21, Spring Boot, Axon Framework, Axon Server, Maven, Docker Compose.
+
+**Review path:**
+
+1. Commands and domain events: [commands](event-sourcing-cqrs/src/main/java/net/app/command/commands), [events and DTOs](event-sourcing-cqrs/src/main/java/net/app/commons).
+2. Aggregate state and command rules: [AccountAggregate](event-sourcing-cqrs/src/main/java/net/app/command/aggregates/AccountAggregate.java).
+3. Command API and event history: [AccountCommandController](event-sourcing-cqrs/src/main/java/net/app/command/controllers/AccountCommandController.java).
+4. Run notes and video/source scope: [project README](event-sourcing-cqrs/README.md).
+
+**Concepts:** commands express intent; events record accepted changes; the aggregate rebuilds its state from those events; Axon's command gateway routes commands to the aggregate.
