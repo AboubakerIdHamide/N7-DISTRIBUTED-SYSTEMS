@@ -26,6 +26,31 @@ Quick revision map for the projects in this folder.
 
 **Suggested order:** discovery → config → gateway → service calls → resilience.
 
+## `bank-ms-app` — bank microservices and AI assistant
+
+**Stack:** Java 21, Spring Boot, Spring Cloud, Eureka, Spring Cloud Gateway, OpenFeign, Resilience4j, Spring AI, MCP, Angular, Bootstrap, ngx-markdown, H2.
+
+**Review path:**
+
+1. Service discovery and gateway: [Eureka application](bank-ms-app/discovery-service/src/main/java/net/sdia/discoveryservice/DiscoveryServiceApplication.java), [gateway routes](bank-ms-app/gateway-service/src/main/resources/application.yml).
+2. Customer and account APIs: [customer controller](bank-ms-app/customer-service/src/main/java/net/sdia/customerservice/web/CustomerRestController.java), [account controller](bank-ms-app/ebank-service/src/main/java/net/sdia/ebankservice/web/BankAccountRestController.java), [Feign client](bank-ms-app/ebank-service/src/main/java/net/sdia/ebankservice/feign/CustomerRestClient.java).
+3. AI assistant and MCP tools: [chat agent](bank-ms-app/ebankbot/src/main/java/net/sdia/app/ebankbot/agents/EbankAIAgent.java), [chat endpoint](bank-ms-app/ebankbot/src/main/java/net/sdia/app/ebankbot/controllers/EbankChatbotController.java), [customer tools](bank-ms-app/customer-service/src/main/java/net/sdia/customerservice/services/CustomerService.java), [account tools](bank-ms-app/ebank-service/src/main/java/net/sdia/ebankservice/services/EBankService.java).
+4. Angular UI: [routes and navigation](bank-ms-app/angular-front/src/app/app.routes.ts), [account list](bank-ms-app/angular-front/src/app/accounts/accounts.ts), [chat UI](bank-ms-app/angular-front/src/app/bot-ui/bot-ui.ts), [account model and request status](bank-ms-app/angular-front/src/app/model/account.model.ts).
+
+**Concepts:** service discovery, gateway routing, synchronous service calls, circuit breakers, MCP tool exposure, chat memory, standalone Angular components, routing, HTTP observables, and Markdown responses.
+
+**Run:** follow [bank-ms-app setup](bank-ms-app/README.md) for the backend; then run `cd bank-ms-app/angular-front && npm install && npm start` for the UI at `http://localhost:4200`.
+
+## `event-driven-kafka` — event-driven messaging and stream analytics
+
+**Stack:** Java 21, Spring Boot 3.4.2, Spring Cloud Stream, Apache Kafka, Kafka Streams, Docker Compose, Server-Sent Events.
+
+**Review path:** [PageEvent](event-driven-kafka/src/main/java/net/app/springkafka/events/PageEvent.java) → [Consumer, Supplier, and Function](event-driven-kafka/src/main/java/net/app/springkafka/hanndlers/PageEventHandler.java) → [StreamBridge publishing and analytics query](event-driven-kafka/src/main/java/net/app/springkafka/controllers/PageEventController.java) → [bindings](event-driven-kafka/src/main/resources/application.properties) → [live chart](event-driven-kafka/src/main/resources/static/index.html).
+
+**Concepts:** event-driven messaging, producer/consumer roles, function-based bindings, windowed stream aggregation, interactive queries, and SSE.
+
+**Run:** follow [event-driven-kafka setup](event-driven-kafka/README.md). Source: [teacher's linked project](https://github.com/mohamedYoussfi/event-driven-kafka-spring-cloud-stream).
+
 ## `event-sourcing-cqrs` — event sourced account and CQRS read model
 
 **Stack:** Java 21, Spring Boot, Axon Framework, Axon Server, PostgreSQL, Spring Data JPA, Angular 17, Docker Compose.
