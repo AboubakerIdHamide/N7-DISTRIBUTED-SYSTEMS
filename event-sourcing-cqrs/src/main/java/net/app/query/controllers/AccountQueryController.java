@@ -1,11 +1,11 @@
 package net.app.query.controllers;
 
 import net.app.commons.dtos.AccountStatementDTO;
-import net.app.query.dtos.AccountEventDTO;
+import net.app.query.entities.AccountOperation;
 import net.app.query.entities.Account;
 import net.app.query.queries.GetAccountStatement;
 import net.app.query.queries.GetAllAccounts;
-import net.app.query.queries.WatchAccountEvents;
+import net.app.query.queries.WatchEventQuery;
 import org.axonframework.messaging.responsetypes.ResponseTypes;
 import org.axonframework.queryhandling.QueryGateway;
 import org.axonframework.queryhandling.SubscriptionQueryResult;
@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 @RestController
-@RequestMapping("/query/accounts")
+@RequestMapping("/query/account")
 @CrossOrigin("*")
 public class AccountQueryController {
     private final QueryGateway queryGateway;
@@ -41,12 +41,21 @@ public class AccountQueryController {
                 ResponseTypes.instanceOf(AccountStatementDTO.class));
     }
 
+    @GetMapping(value = "/watch/{accountId}", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public Flux<AccountOperation> watchAccountEvents(@PathVariable("accountId") String accountId) {
+        return subscribeToAccountOperations(accountId);
+    }
+
     @GetMapping(value = "/watch", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    public Flux<AccountEventDTO> watchAccountEvents() {
-        SubscriptionQueryResult<AccountEventDTO, AccountEventDTO> result = queryGateway.subscriptionQuery(
-                new WatchAccountEvents(),
-                ResponseTypes.instanceOf(AccountEventDTO.class),
-                ResponseTypes.instanceOf(AccountEventDTO.class));
+    public Flux<AccountOperation> watchAllOperations() {
+        return subscribeToAccountOperations(null);
+    }
+
+    private Flux<AccountOperation> subscribeToAccountOperations(String accountId) {
+        SubscriptionQueryResult<AccountOperation, AccountOperation> result = queryGateway.subscriptionQuery(
+                new WatchEventQuery(accountId),
+                ResponseTypes.instanceOf(AccountOperation.class),
+                ResponseTypes.instanceOf(AccountOperation.class));
         return result.initialResult().concatWith(result.updates()).doFinally(signal -> result.close());
     }
 }

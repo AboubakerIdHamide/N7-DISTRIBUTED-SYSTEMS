@@ -15,7 +15,7 @@ export class AccountsComponent implements OnInit{
   constructor(private http : HttpClient) {
   }
   ngOnInit() {
-    this.http.get(environment.backendHost+ "/query/accounts/all").subscribe({
+    this.http.get(environment.backendHost+ "/query/account/all").subscribe({
       next : resp => {
         this.accounts = resp
       }, error : err => {

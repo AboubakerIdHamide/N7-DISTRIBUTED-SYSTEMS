@@ -15,7 +15,7 @@ import {AccountChartComponent} from "../account-chart/account-chart.component";
   styleUrl: './account-statement.component.css'
 })
 export class AccountStatementComponent implements OnInit{
-  accountId: any ="228d9929-27ee-4761-852e-57bc593b7d24";
+  accountId: any ="";
   accountStatement : any;
   typeOperation: any;
   amount: number=0;
@@ -27,7 +27,7 @@ export class AccountStatementComponent implements OnInit{
   }
 
   getAccountStatement() {
-    this.http.get(environment.backendHost+`/query/accounts/statement/${this.accountId}`)
+    this.http.get(environment.backendHost+`/query/account/statement/${this.accountId}`)
       .subscribe({
         next : resp => {
           this.accountStatement = resp;
@@ -38,8 +38,12 @@ export class AccountStatementComponent implements OnInit{
   }
 
   addNewOperation() {
-    let data = {accountId : this.accountId, amount : this.amount};
-    let operationPath ="/commands/accounts"
+    let data = {
+      accountId: this.accountId,
+      amount: this.amount,
+      currency: this.accountStatement?.account?.currency
+    };
+    let operationPath ="/commands/account"
     if(this.typeOperation==='DEBIT'){
       operationPath = operationPath + "/debit";
     } else {

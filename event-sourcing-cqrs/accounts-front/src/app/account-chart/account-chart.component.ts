@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, Input, OnInit, ViewChild} from '@angular/core';
 import {BaseChartDirective} from "ng2-charts";
 import {environment} from "../../environments/environment";
 import {ChartConfiguration, ChartOptions} from "chart.js";
@@ -13,11 +13,15 @@ import {ChartConfiguration, ChartOptions} from "chart.js";
   styleUrl: './account-chart.component.css'
 })
 export class AccountChartComponent implements OnInit{
+  @Input() accountId = '';
   @ViewChild(BaseChartDirective, { static: true }) chart!: BaseChartDirective;
   constructor() {
   }
   ngOnInit() {
-    let eventSource = new EventSource(environment.backendHost + `/query/accounts/watch`);
+    let watchPath = this.accountId
+      ? `/query/account/watch/${this.accountId}`
+      : '/query/account/watch';
+    let eventSource = new EventSource(environment.backendHost + watchPath);
     eventSource.addEventListener("message", (event) => {
       //console.log(event.data);
       const eventData = JSON.parse(event.data);

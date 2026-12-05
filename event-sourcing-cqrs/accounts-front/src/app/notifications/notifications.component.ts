@@ -13,7 +13,7 @@ export class NotificationsComponent implements OnInit{
   constructor() {
   }
   ngOnInit() {
-    let eventSource = new EventSource(environment.backendHost + `/query/accounts/watch`);
+    let eventSource = new EventSource(environment.backendHost + `/query/account/watch`);
     eventSource.addEventListener("message", (event) => {
       //console.log(event.data);
       const eventData = JSON.parse(event.data);
