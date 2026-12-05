@@ -3,10 +3,14 @@ package net.app.command.aggregates;
 import net.app.command.commands.ActivateAccountCommand;
 import net.app.command.commands.AddAccountCommand;
 import net.app.command.commands.CreditAccountCommand;
+import net.app.command.commands.DebitAccountCommand;
+import net.app.command.commands.UpdateAccountStatusCommand;
 import net.app.commons.enums.AccountStatus;
 import net.app.commons.events.AccountActivatedEvent;
 import net.app.commons.events.AccountCreatedEvent;
 import net.app.commons.events.AccountCreditedEvent;
+import net.app.commons.events.AccountDebitedEvent;
+import net.app.commons.events.AccountStatusUpdatedEvent;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
@@ -52,6 +56,25 @@ public class AccountAggregate {
         AggregateLifecycle.apply(new AccountCreditedEvent(command.id(), command.amount()));
     }
 
+    @CommandHandler
+    public void handle(DebitAccountCommand command) {
+        if (status != AccountStatus.ACTIVATED) {
+            throw new IllegalStateException("Account must be activated before it can be debited");
+        }
+        if (command.amount() <= 0 || command.amount() > currentBalance) {
+            throw new IllegalArgumentException("Debit amount must be positive and cannot exceed the balance");
+        }
+        AggregateLifecycle.apply(new AccountDebitedEvent(command.id(), command.amount()));
+    }
+
+    @CommandHandler
+    public void handle(UpdateAccountStatusCommand command) {
+        if (status == command.accountStatus()) {
+            throw new IllegalStateException("Account already has status " + status);
+        }
+        AggregateLifecycle.apply(new AccountStatusUpdatedEvent(accountId, status, command.accountStatus()));
+    }
+
     @EventSourcingHandler
     public void on(AccountCreatedEvent event) {
         accountId = event.accountId();
@@ -70,5 +93,17 @@ public class AccountAggregate {
     public void on(AccountCreditedEvent event) {
         accountId = event.accountId();
         currentBalance += event.amount();
+    }
+
+    @EventSourcingHandler
+    public void on(AccountDebitedEvent event) {
+        accountId = event.accountId();
+        currentBalance -= event.amount();
+    }
+
+    @EventSourcingHandler
+    public void on(AccountStatusUpdatedEvent event) {
+        accountId = event.accountId();
+        status = event.toStatus();
     }
 }
