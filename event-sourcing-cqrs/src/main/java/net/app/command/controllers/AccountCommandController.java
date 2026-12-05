@@ -1,12 +1,10 @@
 package net.app.command.controllers;
 
-import net.app.command.commands.ActivateAccountCommand;
 import net.app.command.commands.AddAccountCommand;
 import net.app.command.commands.CreditAccountCommand;
 import net.app.command.commands.DebitAccountCommand;
 import net.app.command.commands.UpdateAccountStatusCommand;
-import net.app.commons.dtos.ActivateAccountRequestDTO;
-import net.app.commons.dtos.AddAccountRequestDTO;
+import net.app.commons.dtos.AddNewAccountRequestDTO;
 import net.app.commons.dtos.CreditAccountRequestDTO;
 import net.app.commons.dtos.DebitAccountRequestDTO;
 import net.app.commons.dtos.UpdateAccountStatusRequestDTO;
@@ -26,7 +24,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 
 @RestController
-@RequestMapping("/commands/accounts")
+@RequestMapping("/commands/account")
 @CrossOrigin("*")
 public class AccountCommandController {
     private final CommandGateway commandGateway;
@@ -38,24 +36,19 @@ public class AccountCommandController {
     }
 
     @PostMapping("/add")
-    public CompletableFuture<String> addAccount(@RequestBody AddAccountRequestDTO request) {
+    public CompletableFuture<String> addAccount(@RequestBody AddNewAccountRequestDTO request) {
         return commandGateway.send(new AddAccountCommand(
                 UUID.randomUUID().toString(), request.initialBalance(), request.currency()));
     }
 
-    @PostMapping("/activate")
-    public CompletableFuture<String> activateAccount(@RequestBody ActivateAccountRequestDTO request) {
-        return commandGateway.send(new ActivateAccountCommand(request.accountId()));
-    }
-
     @PostMapping("/credit")
     public CompletableFuture<String> creditAccount(@RequestBody CreditAccountRequestDTO request) {
-        return commandGateway.send(new CreditAccountCommand(request.accountId(), request.amount()));
+        return commandGateway.send(new CreditAccountCommand(request.accountId(), request.amount(), request.currency()));
     }
 
     @PostMapping("/debit")
     public CompletableFuture<String> debitAccount(@RequestBody DebitAccountRequestDTO request) {
-        return commandGateway.send(new DebitAccountCommand(request.accountId(), request.amount()));
+        return commandGateway.send(new DebitAccountCommand(request.accountId(), request.amount(), request.currency()));
     }
 
     @PostMapping("/updateStatus")

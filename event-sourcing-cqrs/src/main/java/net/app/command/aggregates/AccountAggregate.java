@@ -1,6 +1,5 @@
 package net.app.command.aggregates;
 
-import net.app.command.commands.ActivateAccountCommand;
 import net.app.command.commands.AddAccountCommand;
 import net.app.command.commands.CreditAccountCommand;
 import net.app.command.commands.DebitAccountCommand;
@@ -35,14 +34,7 @@ public class AccountAggregate {
         }
         AggregateLifecycle.apply(new AccountCreatedEvent(
                 command.id(), command.initialBalance(), command.currency(), AccountStatus.CREATED));
-    }
-
-    @CommandHandler
-    public void handle(ActivateAccountCommand command) {
-        if (status != AccountStatus.CREATED) {
-            throw new IllegalStateException("Only a newly created account can be activated");
-        }
-        AggregateLifecycle.apply(new AccountActivatedEvent(command.id()));
+        AggregateLifecycle.apply(new AccountActivatedEvent(command.id(), AccountStatus.ACTIVATED));
     }
 
     @CommandHandler
@@ -53,7 +45,7 @@ public class AccountAggregate {
         if (command.amount() <= 0) {
             throw new IllegalArgumentException("Credit amount must be positive");
         }
-        AggregateLifecycle.apply(new AccountCreditedEvent(command.id(), command.amount()));
+        AggregateLifecycle.apply(new AccountCreditedEvent(command.id(), command.amount(), command.currency()));
     }
 
     @CommandHandler
@@ -64,7 +56,7 @@ public class AccountAggregate {
         if (command.amount() <= 0 || command.amount() > currentBalance) {
             throw new IllegalArgumentException("Debit amount must be positive and cannot exceed the balance");
         }
-        AggregateLifecycle.apply(new AccountDebitedEvent(command.id(), command.amount()));
+        AggregateLifecycle.apply(new AccountDebitedEvent(command.id(), command.amount(), command.currency()));
     }
 
     @CommandHandler
@@ -72,7 +64,7 @@ public class AccountAggregate {
         if (status == command.accountStatus()) {
             throw new IllegalStateException("Account already has status " + status);
         }
-        AggregateLifecycle.apply(new AccountStatusUpdatedEvent(accountId, status, command.accountStatus()));
+        AggregateLifecycle.apply(new AccountStatusUpdatedEvent(accountId, command.accountStatus()));
     }
 
     @EventSourcingHandler
@@ -86,7 +78,7 @@ public class AccountAggregate {
     @EventSourcingHandler
     public void on(AccountActivatedEvent event) {
         accountId = event.accountId();
-        status = AccountStatus.ACTIVATED;
+        status = event.status();
     }
 
     @EventSourcingHandler
@@ -104,6 +96,6 @@ public class AccountAggregate {
     @EventSourcingHandler
     public void on(AccountStatusUpdatedEvent event) {
         accountId = event.accountId();
-        status = event.toStatus();
+        status = event.status();
     }
 }

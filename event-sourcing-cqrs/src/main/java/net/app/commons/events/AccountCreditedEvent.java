@@ -1,4 +1,4 @@
 package net.app.commons.events;
 
-public record AccountCreditedEvent(String accountId, double amount) {
+public record AccountCreditedEvent(String accountId, double amount, String currency) {
 }

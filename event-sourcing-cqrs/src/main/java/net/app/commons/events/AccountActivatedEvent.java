@@ -1,4 +1,6 @@
 package net.app.commons.events;
 
-public record AccountActivatedEvent(String accountId) {
+import net.app.commons.enums.AccountStatus;
+
+public record AccountActivatedEvent(String accountId, AccountStatus status) {
 }
