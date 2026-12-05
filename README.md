@@ -50,3 +50,17 @@ Quick revision map for the projects in this folder.
 **Concepts:** event-driven messaging, producer/consumer roles, function-based bindings, windowed stream aggregation, interactive queries, and SSE.
 
 **Run:** follow [event-driven-kafka setup](event-driven-kafka/README.md). Source: [teacher's linked project](https://github.com/mohamedYoussfi/event-driven-kafka-spring-cloud-stream).
+
+## `event-sourcing-cqrs` — event sourced account and CQRS read model
+
+**Stack:** Java 21, Spring Boot, Axon Framework, Axon Server, PostgreSQL, Spring Data JPA, Angular 17, Docker Compose.
+
+**Review path:**
+
+1. Commands and domain events: [commands](event-sourcing-cqrs/src/main/java/net/app/command/commands), [events and DTOs](event-sourcing-cqrs/src/main/java/net/app/commons).
+2. Aggregate state and command rules: [AccountAggregate](event-sourcing-cqrs/src/main/java/net/app/command/aggregates/AccountAggregate.java).
+3. Read model projection and queries: [event handlers](event-sourcing-cqrs/src/main/java/net/app/query/handlers/AccountEventHandler.java), [query API](event-sourcing-cqrs/src/main/java/net/app/query/controllers/AccountQueryController.java).
+4. Angular account statement and live events: [frontend](event-sourcing-cqrs/accounts-front/src/app).
+5. Run notes and source scope: [project README](event-sourcing-cqrs/README.md).
+
+**Concepts:** commands express intent; events record accepted changes; aggregates rebuild state; event handlers project events into a query database; CQRS separates write and read models; subscription queries stream updates.
