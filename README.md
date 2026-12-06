@@ -64,3 +64,11 @@ Quick revision map for the projects in this folder.
 5. Run notes and source scope: [project README](event-sourcing-cqrs/README.md).
 
 **Concepts:** commands express intent; events record accepted changes; aggregates rebuild state; event handlers project events into a query database; CQRS separates write and read models; subscription queries stream updates.
+
+## `spring-angular-keycloak` — OAuth2/OIDC security with Keycloak
+
+**Stack:** Java 21, Spring Boot, Spring Security Resource Server, Keycloak, Angular 17, H2, OpenFeign.
+
+**Review path:** [inventory API security and role checks](spring-angular-keycloak/inventory-service/src/main/java/net/app/inventoryservice/security/SecurityConfig.java), [Keycloak role conversion](spring-angular-keycloak/inventory-service/src/main/java/net/app/inventoryservice/security/JwtAuthConverter.java), [caller token forwarding](spring-angular-keycloak/order-service/src/main/java/net/app/orderservice/interceptors/FeignInterceptor.java), [Angular Keycloak setup](spring-angular-keycloak/ecom-app-angular/src/app/app.module.ts), [role guard and routes](spring-angular-keycloak/ecom-app-angular/src/app/guards/auth.guard.ts).
+
+**Concepts:** OIDC login, JWT validation, realm-role authorization, CORS, stateless APIs, token propagation between services, and role-protected Angular routes. See the [project run notes](spring-angular-keycloak/README.md).
